@@ -26,11 +26,11 @@ LATIN = "Times New Roman"
 INDENT_KINDS = {"heading1", "heading2", "heading3", "body"}
 SPECS = {
     "title": ("Official Title", "方正小标宋_GBK", 20, False, WD_ALIGN_PARAGRAPH.CENTER),
-    "heading1": ("Official Heading 1", "方正黑体_GBK", 16, False, WD_ALIGN_PARAGRAPH.LEFT),
-    "heading2": ("Official Heading 2", "方正楷体_GBK", 16, True, WD_ALIGN_PARAGRAPH.LEFT),
+    "heading1": ("Official Heading 1", "方正黑体_GBK", 16, False, WD_ALIGN_PARAGRAPH.JUSTIFY),
+    "heading2": ("Official Heading 2", "方正楷体_GBK", 16, True, WD_ALIGN_PARAGRAPH.JUSTIFY),
     "heading3": ("Official Heading 3", "方正仿宋_GBK", 16, True, WD_ALIGN_PARAGRAPH.JUSTIFY),
     "body": ("Official Body", "方正仿宋_GBK", 16, False, WD_ALIGN_PARAGRAPH.JUSTIFY),
-    "recipient": ("Official Recipient", "方正仿宋_GBK", 16, False, WD_ALIGN_PARAGRAPH.LEFT),
+    "recipient": ("Official Recipient", "方正仿宋_GBK", 16, False, WD_ALIGN_PARAGRAPH.JUSTIFY),
     "signature": ("Official Signature", "方正仿宋_GBK", 16, False, WD_ALIGN_PARAGRAPH.RIGHT),
     "date": ("Official Date", "方正仿宋_GBK", 16, False, WD_ALIGN_PARAGRAPH.RIGHT),
     "blank": ("Official Blank", "方正仿宋_GBK", 16, False, WD_ALIGN_PARAGRAPH.LEFT),

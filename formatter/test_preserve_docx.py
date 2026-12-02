@@ -9,6 +9,7 @@ from pathlib import Path
 from unittest import mock
 
 from docx import Document
+from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Pt
@@ -76,11 +77,12 @@ class PreserveTests(unittest.TestCase):
         doc.save(self.source)
         result = preserve.preserve_file(self.source, self.output)
         self.assertEqual(len(result['formatted']), 5)
-        for paragraph, (font, size, bold) in zip(Document(self.output).paragraphs, [
+        for index, (paragraph, (font, size, bold)) in enumerate(zip(Document(self.output).paragraphs, [
             ('方正小标宋_GBK', 20, False), ('方正黑体_GBK', 16, False),
             ('方正楷体_GBK', 16, True), ('方正仿宋_GBK', 16, True),
             ('方正仿宋_GBK', 16, False),
-        ]):
+        ])):
+            self.assertEqual(paragraph.alignment, WD_ALIGN_PARAGRAPH.CENTER if index == 0 else WD_ALIGN_PARAGRAPH.JUSTIFY)
             for run in paragraph.runs:
                 self.assertEqual(run.font.size, Pt(size))
                 self.assertEqual(run.bold, bold)

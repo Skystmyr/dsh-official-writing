@@ -55,7 +55,7 @@ class FormatTests(unittest.TestCase):
             self.assertEqual(fmt.first_line_indent, Pt(0 if kind == 'title' else 32))
             if kind != 'title':
                 self.assertEqual(paragraph._p.pPr.ind.get(qn("w:firstLineChars")), "200")
-            self.assertEqual(fmt.alignment, WD_ALIGN_PARAGRAPH.CENTER if kind == "title" else WD_ALIGN_PARAGRAPH.JUSTIFY if kind in ("body", "heading3") else WD_ALIGN_PARAGRAPH.LEFT)
+            self.assertEqual(fmt.alignment, WD_ALIGN_PARAGRAPH.CENTER if kind == "title" else WD_ALIGN_PARAGRAPH.JUSTIFY)
             for run in ([] if kind == "heading3" else paragraph.runs):
                 self.assertEqual(run.font.size, Pt(size))
                 self.assertEqual(run.font.bold, bold)
@@ -125,6 +125,8 @@ class FormatTests(unittest.TestCase):
         self.assertEqual([p.text for p in document.paragraphs[3:]], texts)
         for p, kind in zip(document.paragraphs[3:], types):
             self.assertEqual(p.style.name, formatter.SPECS[kind][0])
+            expected_align = WD_ALIGN_PARAGRAPH.RIGHT if kind in ("signature", "date") else WD_ALIGN_PARAGRAPH.JUSTIFY
+            self.assertEqual(p.alignment, expected_align)
         self.assertEqual(document.paragraphs[-1].alignment, WD_ALIGN_PARAGRAPH.RIGHT)
 
     def test_json_heading3_runs_into_following_body(self):
@@ -196,6 +198,8 @@ class FormatTests(unittest.TestCase):
             doc.paragraphs[-1].paragraph_format.line_spacing = Pt(30)
         def change_indent(doc):
             doc.paragraphs[-1].paragraph_format.first_line_indent = Pt(0)
+        def change_alignment(doc):
+            doc.paragraphs[3].paragraph_format.alignment = WD_ALIGN_PARAGRAPH.LEFT
         def remove_field(doc):
             doc.sections[0].footer.paragraphs[0].text = "— 1 —"
         def wrong_field(doc):
@@ -203,7 +207,7 @@ class FormatTests(unittest.TestCase):
         def add_table(doc):
             doc.add_table(rows=1, cols=1)
         original = self.output.read_bytes()
-        for mutate in (change_style, change_margin, change_font, change_size, change_bold, change_spacing, change_indent, remove_field, wrong_field, add_table):
+        for mutate in (change_style, change_margin, change_font, change_size, change_bold, change_spacing, change_indent, change_alignment, remove_field, wrong_field, add_table):
             with self.subTest(mutation=mutate.__name__):
                 self.output.write_bytes(original)
                 document = Document(self.output)

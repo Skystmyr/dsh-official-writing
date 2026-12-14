@@ -266,8 +266,9 @@ window.__ModuleLoader__.load({
       const label=()=>ctx.locale.bind(ns)('title');
       ctx.slots.inject('sidebar.panellist',()=>ctx.slots.register({name:'sidebar.panellist',id:'official-writing',order:20,label},Icon));
       ctx.slots.inject('main',()=>ctx.slots.register({name:'main',key:'official-writing',locale:ns,inject:()=>({connect:async(customRoot)=>{const targetRoot=customRoot||DEFAULT_ROOT; const w=await ctx.workspaces.create({path:targetRoot}); const sessionId=await ctx.uiWorkspace.connectWorkspace(w.workspaceId); return {workspaceId:w.workspaceId,sessionId};},list:(id,path)=>ctx.remote.workspaceFiles.list(id,path,new AbortController().signal),modelCatalog:async()=>{
-        const r = typeof ctx.remote.models?.catalog === 'function'
-          ? await ctx.remote.models.catalog()
+        const models = typeof ctx.get === 'function' ? ctx.get('remote.models') : ctx.remote.models;
+        const r = typeof models?.catalog === 'function'
+          ? await models.catalog()
           : await ctx.remote.session.modelCatalog();
         if (!r.ok) throw new Error(r.error.message);
         return r.value;

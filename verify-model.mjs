@@ -9,27 +9,32 @@ vm.runInNewContext(source,sandbox);
 const registrations=[];
 const calls=[];
 let failSelection=false;
+const plugin=definition.factory(()=>({createElement(){}}));
+const injected=new Set(plugin.inject||[]);
+let modelsService;
+const remoteTarget={workspaceFiles:{},fileUploads:{upload:async(id,payload)=>{calls.push(['upload',id,payload.name]);return {ok:true,value:{receiptId:'r'}};}},session:{
+  modelCatalog:async()=>({ok:true,value:{default:{provider:'p',model:'m'},groups:[],failures:[]}}),
+  selectModel:async request=>{calls.push(['select',request]);return failSelection?{ok:false,error:{message:'denied'}}:{ok:true,value:{selected:request}};}
+ }};
 const ctx={
  locale:{register:()=>()=>{},bind:()=>x=>x},effect:f=>f(),
+ get:name=>name==='remote.models'?modelsService:undefined,
  slots:{inject:(_key,f)=>f(),register:(options)=>{registrations.push(options);return ()=>{};}},
  workspaces:{create:async()=>({workspaceId:'w'})},
  uiWorkspace:{connectWorkspace:async()=>{calls.push('connect');return 's';},startSession:(id,opts)=>calls.push(['draft',id,opts]),openSession:id=>calls.push(['open',id])},
- remote:{workspaceFiles:{},fileUploads:{upload:async(id,payload)=>{calls.push(['upload',id,payload.name]);return {ok:true,value:{receiptId:'r'}};}},session:{
-  modelCatalog:async()=>({ok:true,value:{default:{provider:'p',model:'m'},groups:[],failures:[]}}),
-  selectModel:async request=>{calls.push(['select',request]);return failSelection?{ok:false,error:{message:'denied'}}:{ok:true,value:{selected:request}};}
- }},
+ remote:new Proxy(remoteTarget,{get(target,prop){if(typeof prop==='string'&&!injected.has('remote.'+prop))throw new Error(`cannot get property "remote.${prop}" without inject`);return target[prop];}}),
  sessions:{using:async(id,opts,fn)=>fn({ready:Promise.resolve({session:{prompt:async(parts)=>{calls.push(['prompt',id,parts]);return {ok:true,value:{accepted:true}};}}})})}
 };
-definition.factory(()=>({createElement(){}})).apply(ctx);
+plugin.apply(ctx);
 const api=registrations.find(x=>x.name==='main').inject();
 assert.equal((await api.modelCatalog()).default.model,'m');
 const modern = {groups:[{id:'p',models:[{id:'new'}]}],failures:[]};
-ctx.remote.models = {catalog:async()=>({ok:true,value:modern})};
+modelsService = {catalog:async()=>({ok:true,value:modern})};
 assert.equal(await api.modelCatalog(), modern, 'prefer models.catalog when both APIs exist');
-ctx.remote.models.catalog = async()=>({ok:false,error:{message:'catalog denied'}});
+modelsService.catalog = async()=>({ok:false,error:{message:'catalog denied'}});
 await assert.rejects(api.modelCatalog(), /catalog denied/, 'do not mask errors with legacy fallback');
-delete ctx.remote.session.modelCatalog;
-ctx.remote.models.catalog = async()=>({ok:true,value:modern});
+delete remoteTarget.session.modelCatalog;
+modelsService.catalog = async()=>({ok:true,value:modern});
 assert.equal(await api.modelCatalog(), modern);
 await api.start('w',{prompt:'draft'}, {provider:'p',model:'m',reasoningEffort:'medium'});
 assert.equal(calls[0],'connect');

@@ -23,6 +23,14 @@ const ctx={
 definition.factory(()=>({createElement(){}})).apply(ctx);
 const api=registrations.find(x=>x.name==='main').inject();
 assert.equal((await api.modelCatalog()).default.model,'m');
+const modern = {groups:[{id:'p',models:[{id:'new'}]}],failures:[]};
+ctx.remote.models = {catalog:async()=>({ok:true,value:modern})};
+assert.equal(await api.modelCatalog(), modern, 'prefer models.catalog when both APIs exist');
+ctx.remote.models.catalog = async()=>({ok:false,error:{message:'catalog denied'}});
+await assert.rejects(api.modelCatalog(), /catalog denied/, 'do not mask errors with legacy fallback');
+delete ctx.remote.session.modelCatalog;
+ctx.remote.models.catalog = async()=>({ok:true,value:modern});
+assert.equal(await api.modelCatalog(), modern);
 await api.start('w',{prompt:'draft'}, {provider:'p',model:'m',reasoningEffort:'medium'});
 assert.equal(calls[0],'connect');
 assert.equal(calls[1][0],'select');

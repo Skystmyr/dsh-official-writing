@@ -1,6 +1,6 @@
 {
   "name": "@local/official-writing",
-  "version": "1.7.1",
+  "version": "1.8.0",
   "license": "MIT",
   "description": "DeepSeek Harness 机关公文写作与方正排版插件，提供起草规范、素材管理与严格排版 Word 导出功能。",
   "private": true,
@@ -18,7 +18,9 @@
     "./client": "./client.js",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg",
-    "./formatter/*": "./formatter/*"
+    "./formatter/*": "./formatter/*",
+    "./rules/*": "./rules/*",
+    "./lib/*": "./lib/*"
   },
   "files": [
     "index.js",
@@ -26,6 +28,9 @@
     "cordis.patch.yml",
     "locale/*.json",
     "icon.svg",
+    "rules/*.md",
+    "lib/*.mjs",
+    "scripts/*.mjs",
     "formatter/*.py",
     "formatter/*.ps1",
     "formatter/SKILL.md"
@@ -45,4 +50,3 @@
     }
   }
 }
-

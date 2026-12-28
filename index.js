@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 export const inject = ['skills'];
-export const RULES_VERSION = '2026.12.26-v1';
+export const RULES_VERSION = '2026.12.28-v1';
 
 const formatDirectory = fileURLToPath(new URL('./formatter/', import.meta.url));
 const formatSkillFile = fileURLToPath(new URL('./formatter/SKILL.md', import.meta.url));
